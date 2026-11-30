@@ -119,7 +119,7 @@ eight, the ends, the address `#route/RG1/BS1[/via]`), `src/components/Journey.ts
 
 ## Log
 
-### 2026-11-30 — a page left open picks up new data by itself (branch `claude/youthful-johnson-eb7yiq`, not merged)
+### 2026-11-30 — a page left open picks up new data by itself (branch `claude/youthful-johnson-eb7yiq`, merged)
 
 **John** (iPhone, Home Screen app, 2.11pm): Compare from RG40 1SE said "Sorry, the averages couldn’t be loaded". **Cause:** every
 rebuild after a collection renames the data files (`series-20261130T101504` …) and the old names go (checked on the live site:
@@ -138,6 +138,9 @@ holds the postcode, journey or compare page, the device the choices; an open pan
 after a rebuild reloads and shows the new data; coming back to the page after a rebuild reloads with the new prices; no rebuild, no
 reload; a new build missing a file gives the message after one reload, no loop; no page errors. **Couldn't check:** a real iPhone
 Home Screen app (whether iOS reports coming back to it as `visibilitychange`; the "not found" route covers it either way).
+**Merged to `main`** at John's word (November 30th 2026), after bringing in the 4.15pm data; checks, lint, type-check and build clean
+first. The preview couldn't show a rebuild (it doesn't get `main`'s data commits), so John is to check on the live site: open the Home
+Screen app in the evening, then again after about 10.20am, then try Compare.
 
 ### November 27th 2026: a Home Screen icon, short name and manifest; live (`main`; Claude Code)
 
