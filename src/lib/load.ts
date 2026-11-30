@@ -6,23 +6,38 @@ import type { PlaceFile } from './places.ts';
 import type { AveragesPage } from './averages.ts';
 import type { AreaLookup } from './levels.ts';
 import type { SeriesGroup } from './compare.ts';
+import { reloadIfNewer } from './freshness.ts';
 
 let index: Promise<PageIndex> | null = null;
 const areas = new Map<string, Promise<DetailRow[]>>();
 const roadFiles = new Map<string, Promise<RoadFile>>();
 const postcodeFiles = new Map<string, Promise<Record<string, string>>>();
 
-async function json<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+// A file that isn't there usually means the page was left open across one of the twice-daily rebuilds, which rename the data
+// files: then the page reloads with the new data (src/lib/freshness.ts) and this request never settles, so no error is shown.
+async function json<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, init);
+  if (res.status === 404 && (await reloadIfNewer())) return new Promise<T>(() => {});
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return (await res.json()) as T;
 }
 
+// Which collection's data this page is using, once the index has loaded (null before).
+let loadedVersion: string | null = null;
+export const indexVersion = () => loadedVersion;
+
 export function loadIndex(): Promise<PageIndex> {
-  index ??= json<PageIndex>('/data/index.json').catch((e) => {
-    index = null; // try again next time
-    throw e;
-  });
+  // Always checked with the website (a quick "not changed" when it hasn't), never taken from the browser's own copy unasked.
+  index ??= json<PageIndex>('/data/index.json', { cache: 'no-cache' }).then(
+    (ix) => {
+      loadedVersion = ix.version;
+      return ix;
+    },
+    (e) => {
+      index = null; // try again next time
+      throw e;
+    },
+  );
   return index;
 }
 
@@ -48,7 +63,11 @@ export function loadRoads(folder: string, area: string): Promise<RoadFile> {
     roadFiles.set(
       key,
       fetch(`/data/${folder}/${encodeURIComponent(area)}.json`).then(
-        (res) => (res.ok ? (res.json() as Promise<RoadFile>) : {}),
+        async (res) => {
+          if (res.ok) return res.json() as Promise<RoadFile>;
+          if (res.status === 404 && (await reloadIfNewer())) return new Promise<RoadFile>(() => {});
+          return {};
+        },
         (e) => {
           roadFiles.delete(key);
           throw e;

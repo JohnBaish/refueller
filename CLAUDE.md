@@ -119,6 +119,26 @@ eight, the ends, the address `#route/RG1/BS1[/via]`), `src/components/Journey.ts
 
 ## Log
 
+### 2026-11-30 — a page left open picks up new data by itself (branch `claude/youthful-johnson-eb7yiq`, not merged)
+
+**John** (iPhone, Home Screen app, 2.11pm): Compare from RG40 1SE said "Sorry, the averages couldn’t be loaded". **Cause:** every
+rebuild after a collection renames the data files (`series-20261130T101504` …) and the old names go (checked on the live site:
+yesterday's 4.15pm files return 404). The page reads the list of names (`index.json`) once and keeps it, so a page left open across a
+rebuild (a Home Screen app, which has no easy refresh, or a tab Safari brings back) asked for files that had gone. The same could hit
+the price history (no: it is in the area files already loaded), "Worth driving here?" (worse: a missing road file read as "no road
+figures") and the journey planner; "Try again" reused the same old list. Swapping in new names in place isn't safe (stations are
+found by their row in an area file, and rows move between collections), so the page reloads. **What:** the build writes
+`public/data/latest.json` (just the data's version); `src/lib/freshness.ts` reloads the page when a newer version is out, checked
+when a data file comes back "not found" (the request then never settles, so no error shows) and whenever the page comes back into
+view (`visibilitychange`, and `pageshow` from Safari's memory); at most one reload per version (sessionStorage), so a file really
+missing from a new build shows the usual message rather than looping. `index.json` is now always checked with the website
+(`cache: 'no-cache'`; Vercel already sends `max-age=0`, so a quick "not changed" in practice). Where you were is kept: the address
+holds the postcode, journey or compare page, the device the choices; an open panel or half-typed journey is lost on reload.
+**Verified:** type-check, lint, checks, build; a scripted fake rebuild against the built site at 390px with touch, twice: Compare
+after a rebuild reloads and shows the new data; coming back to the page after a rebuild reloads with the new prices; no rebuild, no
+reload; a new build missing a file gives the message after one reload, no loop; no page errors. **Couldn't check:** a real iPhone
+Home Screen app (whether iOS reports coming back to it as `visibilitychange`; the "not found" route covers it either way).
+
 ### November 27th 2026: a Home Screen icon, short name and manifest; live (`main`; Claude Code)
 
 A Home Screen icon (`public/apple-touch-icon.png`, drawn from the favicon, John's choice, made in clockwheel's `design/home-icons/`), the short name and a web app manifest (start "/"), so "Add to Home Screen" on an iPhone offers the short name and opens the front page (house style §7; tried first on Trainchecker). Checks and build clean. Not checked: a real iPhone.

@@ -197,5 +197,7 @@ export function writePageData(root: string) {
     }
   }
   writeFileSync(join(out, 'index.json'), JSON.stringify(index));
+  // A tiny file naming this build's data, so a page left open can tell cheaply that newer data is out (src/lib/freshness.ts).
+  writeFileSync(join(out, 'latest.json'), JSON.stringify({ version: index.version }));
   return index;
 }
