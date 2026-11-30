@@ -141,6 +141,7 @@ Home Screen app (whether iOS reports coming back to it as `visibilitychange`; th
 **Merged to `main`** at John's word (November 30th 2026), after bringing in the 4.15pm data; checks, lint, type-check and build clean
 first. The preview couldn't show a rebuild (it doesn't get `main`'s data commits), so John is to check on the live site: open the Home
 Screen app in the evening, then again after about 10.20am, then try Compare.
+Branch tidied: "Delete merged branches" trial run, then the real run; only `main` is left.
 
 ### November 27th 2026: a Home Screen icon, short name and manifest; live (`main`; Claude Code)
 
