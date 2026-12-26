@@ -24,7 +24,7 @@ confirmed, or clearly mark it as unconfirmed.
 
 ## 1. Get ready
 
-1. Read the project's `CLAUDE.md` (the layout notes and the log, especially
+1. Read the project's `CLAUDE.md` (the layout notes) and its log (in `LOG.md` if there is one, especially
    recent entries and anything "left alone deliberately"), then `SPEC.md`,
    `PLAN.md` and `HOUSE-STYLE.md` if they exist. This shows what was agreed, so
    agreed behaviour isn't reported as a fault.
@@ -33,6 +33,11 @@ confirmed, or clearly mark it as unconfirmed.
    reviewed.
 3. Run the project's own checks (`npm run build`, `npm run lint`, and
    `npm run check` if it exists) and note anything new beyond known warnings.
+   Check the house-style files are there too: `HOUSE-STYLE.md`,
+   `.claude/skills/fresh-look/` and `.github/workflows/tidy-branches.yml`
+   (the "Delete merged branches" job, `HOUSE-STYLE.md` §10). Report any
+   that's missing (added 2026-11-17, after Rainfaller was found without the
+   job).
 4. Serve the built app (`npx vite preview --port <free port> --strictPort`) and
    use Playwright with Chromium (`executablePath: '/opt/pw-browsers/chromium'`).
    List every way in. Clockmaker, for example, has `index.html`,
@@ -189,7 +194,7 @@ and including everything up to and including Suggested order.
 
 ## 7. Afterwards
 
-Once John has replied, add a short dated entry to the project's `CLAUDE.md`
-log. Include the review's commit, the numbered findings in one line each, and
+Once John has replied, add a short dated entry to the project's log (`LOG.md` if it has one, otherwise `CLAUDE.md`).
+Include the review's commit, the numbered findings in one line each, and
 his decision on each, so a later thread knows what was reviewed and decided.
 This is a notes-only change, made when John agrees, the same as any other.

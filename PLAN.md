@@ -16,7 +16,7 @@ At the end of every stage:
   Chromium at `/opt/pw-browsers/chromium`) at 1200px and at 390px with touch
   emulation, with no sideways page scroll at 390px. Screenshots are shown to
   John.
-- There is a dated entry in `CLAUDE.md`: what was built, why, what was left
+- There is a dated entry in `LOG.md`: what was built, why, what was left
   alone, how it was verified, and what couldn't be checked.
 - John gets a short plain-English summary, and a preview link where there is
   something to see.
@@ -191,7 +191,7 @@ Nothing more can be learned from GitHub's servers.
 
 **If the API is closed to GitHub's servers** (decide after the next run; nothing here is chosen yet):
 - **A. Ask the Fuel Finder team** (`fuel.finder@ve3.global`): is the API limited by country or network, can it
-  be opened to GitHub's runners, and where does the CSV download automatically? Draft email in CLAUDE.md.
+  be opened to GitHub's runners, and where does the CSV download automatically? Draft email in LOG.md.
 - **B. The CSV route** (SPEC §2a, Q9 option A), if the CSV is served from somewhere that isn't blocked.
   John to look in the portal for a CSV link (not a signed address).
 - **C. Run the collector from a UK address.** Candidates, all unverified: John's own computer or a

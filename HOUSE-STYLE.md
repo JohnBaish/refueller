@@ -15,7 +15,7 @@ so and suggest the better way.
 the new project and build on them. If something here and the code
 disagree, the code is right; update this file.
 
-`CLAUDE.md` in this repo is the full dated history of Clockmaker and
+`LOG.md` in this repo is the full dated history of Clockmaker and
 Backtimer — long, and mostly about those apps. Read it only for the
 "why" behind a specific decision.
 
@@ -38,6 +38,7 @@ Backtimer — long, and mostly about those apps. Read it only for the
 | `SEO-HANDOVER.md` | How search (titles, descriptions, canonical, robots.txt/sitemap, visible text, Search Console) was done, with a checklist for each new tool (see §12). |
 | `design/overview/` | The baish.net overview, for discussing themes and ideas in other chats: the words in `baish-net-overview.md`, the screenshots in `baish-net-pictures-<date>.pdf`, and a script that remakes the pictures. Lives here only, not copied (see §16). |
 | `HOUSE-STYLE.md` and `.claude/skills/fresh-look/` | This file, and the "fresh look" review procedure with its PDF template and script (see §11). Copy both into every project, new or existing. |
+| `.github/workflows/tidy-branches.yml` | The "Delete merged branches" job (§10), which a cloud session runs after each merge. Copy it unchanged into every project in its first thread; it can only be run once it's on `main`. |
 
 Dependencies these rely on: `@fontsource/caprasimo`, `@fontsource/figtree`,
 `lucide-react`, React. Stack is **Vite + React + TypeScript**, `oxlint`
@@ -270,6 +271,17 @@ cards, headings with what follows them, and any self-contained section whole
 across pages (`break-inside: avoid`, `break-after: avoid`); a long table may
 still split between rows.
 
+**Folds:** anything that opens and closes with a tap (an HTML `<details>`)
+has an arrow that says so: pointing down means "there's a fold here you can
+open", pointing up means "it's open; tap here to close it". Agree the arrow
+with John for each site; a good starting point is the chevron (two strokes
+meeting at a point, like "⌄") used by Trainchecker and Riverwatcher, in place
+of the browser's own triangle, in the fold's own text colour and at about
+the size of its text. Where it sits can vary: after the label in
+Trainchecker, before it in Riverwatcher. Folds inside folds use the same
+arrow. Pattern: `details > summary::before` in Riverwatcher's
+`src/styles/global.css`. (John, November 30th 2026.)
+
 ## 6. Phones (≤720px)
 
 Every screen must work on a 390px-wide phone with no sideways scrolling.
@@ -347,6 +359,31 @@ behind a cloud needed shapes), keep the same disc and ring with any simple
 drawing. Show the options at 16, 32, 48 and 96px in a row of browser tabs
 beside the other tools' icons (Hindcaster's `design/favicon-options.html`),
 and check at 16px which ones still read.
+
+**Home Screen icon and name** (John, November 27th 2026, from Trainchecker).
+iPhones don't use an SVG favicon for "Add to Home Screen": without more,
+they draw the first letter on a dark square and offer the whole search
+`<title>` as the name. So every tool also has, in each HTML entry point:
+`<link rel="apple-touch-icon" href="/apple-touch-icon.png" />` (a 180×180
+PNG in `public/`), `<meta name="apple-mobile-web-app-title"
+content="Name" />` (the tool's short name; the `<title>` stays as it is for
+search) and `<link rel="manifest" href="/manifest.webmanifest" />`, a small
+file with `name` and `short_name`, `start_url` and `scope` "/", and the icon.
+The manifest is what actually works: on John's iPhone (iOS 26) the name line
+alone still gave the long title, and without a manifest the Home Screen
+opened whatever page was on screen (Trainchecker's `#RDG-PAD`) rather than
+the front page. A site behind Cloudflare Access (Storykeeper, Motoracer,
+Tenniserver, the tracker) adds `crossorigin="use-credentials"` to the
+manifest link, so it's fetched with the sign-in cookie. Where one folder
+serves several sites (Clockmaker, Backtimer and baish.net), each gets its own
+`apple-touch-icon-<name>.png` and `manifest-<name>.webmanifest`. The icon is a full square with no transparency, as the iPhone
+rounds the corners itself: for Trainchecker, John chose the favicon's
+drawing large on the cream page colour, with no disc or ring, as it reads
+best among other apps at that size. Draw it from the favicon with a small
+script (`design/home-icons/icons.cjs` here makes every tool's), show the options
+pasted onto a screenshot of John's own Home Screen if he sends one, and
+remember an icon already added keeps its old picture until it's deleted and
+added again.
 
 **Link-preview images** (`og:image`, 1200×630): cream background,
 illustration 440×440 at (96, 95), tool name in Caprasimo 72px and a
@@ -502,7 +539,8 @@ and add its tags. Nothing else needs fixing or remaking first.
   touch emulation, and sideways at 844×390 with touch — not just "it
   builds". Say plainly what couldn't be
   checked (e.g. a real iPhone keyboard).
-- Keep a dated entry in the project's `CLAUDE.md` for every change: what,
+- Keep a dated entry in the project's log (`LOG.md` if it has one, otherwise
+  `CLAUDE.md`) for every change: what,
   why, what was deliberately left alone, how it was verified.
 - Ask before anything destructive or outside the repo.
 - Note every site John allows in the environment's network settings, and
@@ -540,7 +578,10 @@ and add its tags. Nothing else needs fixing or remaking first.
   the real run (untick "Only list"); then check that the branches are gone
   (`git ls-remote --heads origin`) and note it in the project's log. Name
   an unmerged branch for deletion only when John has said it's dead. A new
-  tool copies the file.
+  tool copies the file in its first thread (§1, §16): Rainfaller was
+  started without it, and its fresh look found the gap (John,
+  2026-11-17). If a repo hasn't got it, copy it in rather than leaving
+  merged branches behind.
 
 **Preview servers (Claude's checks):** start `vite preview` directly with
 `node node_modules/vite/bin/vite.js preview --port <n> --strictPort` (not
@@ -585,7 +626,7 @@ project a long, careful review on a computer and a phone, and report back
 - Where the tool writes sentences, check all of them across real data, not a
   sample.
 - Build nothing until John picks. Then log the findings and his decisions in
-  `CLAUDE.md`.
+  the project's log (`LOG.md` if it has one, otherwise `CLAUDE.md`).
 
 Clockwheel holds the master copy of the skill, like this file. If it
 changes, re-copy it to the other projects.
@@ -726,8 +767,9 @@ started this way.
 >    `HOUSE-STYLE.md` and `SEO-HANDOVER.md`. Look at how
 >    `JohnBaish/hindcaster` was started too, if it helps.
 > 2. Move my handover to `design/handover-<date>.md` without changing its
->    words. Copy in `HOUSE-STYLE.md`, `SEO-HANDOVER.md` and
->    `.claude/skills/fresh-look/` from clockwheel, noting the commit.
+>    words. Copy in `HOUSE-STYLE.md`, `SEO-HANDOVER.md`,
+>    `.claude/skills/fresh-look/` and `.github/workflows/tidy-branches.yml`
+>    from clockwheel, noting the commit.
 > 3. Write `SPEC.md` (what the tool does, with numbered open questions at
 >    the end), `PLAN.md` (stages, one branch each) and `CLAUDE.md`
 >    (working notes and a dated log, with a reading list, and the project
@@ -744,7 +786,7 @@ started this way.
 7. Draft the spec and plan, ask the numbered questions, record John's
    answers beside them, and build nothing visible until he agrees.
 8. Before building pages, show mock-ups at 1200px and 390px; before wiring
-   in a favicon or preview image, show the options (§7).
+   in a favicon, Home Screen icon or preview image, show the options (§7).
 9. Build dark mode in from the start (§2; John, 2026-10-29, so don't ask):
    the agreed dark colours and switch, following the device's setting, and
    mock-ups in both themes.
@@ -811,3 +853,9 @@ WhatsApp its own preview card from the link-preview tags (§7). Android's
 Gmail leaves the subject empty whatever is sent. An iPhone can report a
 share as cancelled when it went, so a cancelled share shows nothing rather
 than an error.
+
+**Found later (John, 2026-12-15, Trainchecker):** on an iPhone, the
+WhatsApp contacts suggested along the top of the share sheet send only the
+picture and the link, dropping the sentence; the WhatsApp app icon in the
+row below keeps the sentence as the caption. Nothing a page can change, so
+not a bug to chase.
