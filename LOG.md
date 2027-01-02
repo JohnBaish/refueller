@@ -3,6 +3,12 @@
 Add new entries at the top. Older sessions added some at the bottom, so the order is mixed: go by the dates in the headings.
 `CLAUDE.md` has the current notes.
 
+### 2027-01-02 — The paragraph on areas in "About these figures"; the 30p rule stays (straight to `main`, at John's word)
+
+John agreed the drafted paragraph, after the one on "Compare areas over time". He leaves the "unusual price" rule as it is (more than 30p
+from the middle price), as a big difference may be genuine. **Verified:** type-check, lint, `npm run check`, build; the paragraph at 1200px and
+390px with touch, light and dark: no errors, no sideways scroll.
+
 ### 2027-01-02 — "See prices across an area": live (merged to `main` at John's word)
 
 The second mock-up below, finished. `scripts/build-combined.ts` now keeps the combined areas' averages in the "Price history" workflow after

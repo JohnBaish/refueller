@@ -245,6 +245,13 @@ function About() {
         (Copy chart on a computer) makes a picture of the chart on your device; nothing is sent anywhere until you choose where it goes.
       </p>
       <p>
+        {/* Agreed by John, January 2nd 2027. */}
+        <strong>See prices across an area</strong> gives the average price, how it has changed over the last 30 days and the cheapest
+        stations in any county in England, council area in Scotland or Wales, region or nation. Combined areas join up counties, or parts
+        of them. “Most stations” is the range that eight in 10 of them charge within. The cheapest lists leave out unusual prices and
+        stations listed as temporarily closed, but a price may still have been reported wrongly, so check before making a special journey.
+      </p>
+      <p>
         <strong>Find cheaper fuel near the route</strong> works out the quickest route between the places you type, on your
         device, from Ordnance Survey’s map of motorways, A roads and B roads, using rough speeds for each kind of road. It lists
         the eight cheapest stations within about two miles of that route that add no more than three miles and about six minutes to
