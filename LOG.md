@@ -11,7 +11,7 @@ council areas in Scotland and Wales (54), regions and nations (12) and combined 
 `#region/…`, `#nation/…`, `#council/…`, `#combination/…`), with the smaller areas inside each. Replaces the first mock-up's combined-only
 list. All wording is a draft.
 - **Then (John, same day):** on the main page, a line of text in place of the button ("Or see prices across an area", all but "Or" the
-  link); under "The wider picture" the button reads "Focus on prices across a wide area", to tell it from "Compare areas over time".
+  link); under "The wider picture" the button reads "Focus on a wide area", with a folded map icon, to tell it from "Compare areas over time".
 - **How:** `src/components/Area.tsx`, `src/lib/area.ts`; `scripts/lib/areaData.ts` makes every area's figures at each build, in the same
   groups as the averages' record (so choosing one tells the website no more than its region or country). `scripts/build-combined.ts` now
   makes only the combined areas' record of averages, which still needs adding to the "Price history" workflow before going live; other areas

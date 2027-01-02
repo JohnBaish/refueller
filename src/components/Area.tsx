@@ -23,7 +23,13 @@ const NUM = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight',
 /** The way in under "The wider picture"; the opening screen has a line of text instead (John, January 2nd 2027). */
 export const AreasLink = () => (
   <a className="btn btn-secondary cmp-way" href="#areas" data-noprint>
-    Focus on prices across a wide area
+    {/* A folded map (Lucide's), as a pin would suggest one spot (John, January 2nd 2027). */}
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" />
+      <path d="M15 5.764v15" />
+      <path d="M9 3.236v15" />
+    </svg>
+    Focus on a wide area
   </a>
 );
 
