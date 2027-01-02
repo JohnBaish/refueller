@@ -1,4 +1,4 @@
-// "See prices across an area" (mock-up, January 2nd 2027): any county, region, nation, council area in Scotland or Wales, or combined
+// "See prices across an area" (January 2nd 2027): any county, region, nation, council area in Scotland or Wales, or combined
 // area on one page (src/components/Area.tsx). Areas go by the keys used everywhere else ("K:Berkshire"; "A:" for a combined area), and
 // by the address the other baish.net sites use (#county/berkshire). Figures: scripts/lib/areaData.ts.
 import { slug, type Kind } from './compare.ts';

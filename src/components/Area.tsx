@@ -12,9 +12,9 @@ import { useIsNarrow } from '../lib/responsive.ts';
 import { membersOnly, tidyAddress, tidyName, updatedText, type Station } from '../lib/search.ts';
 import { deliver, imageName, LIGHT, makeImage, shareWords } from '../lib/shareImage.ts';
 
-// "See prices across an area" (mock-up, January 2nd 2027, John: one way in from the main page, then a wide choice): the page of lists, and
+// "See prices across an area" (John, January 2nd 2027: one way in from the main page, then a wide choice): the page of lists, and
 // an area's own page: the average of each fuel against Great Britain's and how it has moved, the last 30 days, the cheapest stations,
-// and the smaller areas inside it. All wording is a draft for John. No dearest stations are named (Fuel Finder's Fair Use policy:
+// and the smaller areas inside it. No dearest stations are named (Fuel Finder's Fair Use policy:
 // nothing to hinder a trader), only the range most prices fall in.
 const FUEL = ['Unleaded', 'Diesel'] as const;
 const DAYS = 30;

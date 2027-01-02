@@ -1,9 +1,11 @@
-// Mock-up (January 2nd 2027): data/combined-averages.json, the figures for each combined area (data/combined-areas.json, a copy of
-// areas/ in clockwheel): the average at every collection since recording began. Real figures,
-// worked out as scripts/build-history.ts does (the mean, unusual prices left out). Needs git back to October 2026.
+// Keeps data/combined-averages.json: the average in each combined area at every collection since recording began, worked out as
+// scripts/build-history.ts does for the other areas (the mean, unusual prices left out). The areas are in data/combined-areas.json, a
+// copy of areas/ in clockwheel. Run by the "Price history" workflow after each collection, from the collections git can see there (the
+// last 33 days); older ones are kept from the file as it was. After adding or changing an area, run it once by hand with git back to
+// October 2026 (`git fetch --shallow-since=2026-10-25 origin main`), so its record starts at the beginning.
 //   node scripts/build-combined.ts
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { combinedAreasAt, type CombinedAreasFile } from './lib/combinedAreas.ts';
 import { toBritishGrid } from './lib/grid.ts';
 import { counts, FUELS, type Averages } from '../src/lib/averages.ts';
@@ -28,19 +30,37 @@ const areasOf = (s: Station) => {
   }
   return cache.get(k)!;
 };
-const shas = git('log', '--format=%H', '--', 'data/prices.json').split('\n').filter(Boolean);
-const times: string[] = [];
-const series: Record<string, Averages[string][]> = Object.fromEntries(file.areas.map((a) => [a.slug, []]));
-for (const sha of shas.reverse()) {
-  const v: Version = JSON.parse(git('show', `${sha}:data/prices.json`));
-  if (times.includes(v.collected)) continue;
-  const stations: Station[] = JSON.parse(git('show', `${sha}:data/stations.json`)).stations;
+type Row = Record<string, Averages[string]>;
+const rows = new Map<string, Row>();
+const averages = (v: Version, stations: Station[]): Row => {
   const got: Record<string, [number[], number[]]> = Object.fromEntries(file.areas.map((a) => [a.slug, [[], []]]));
-  for (const s of stations) for (const slug of areasOf(s)) FUELS.forEach((f, i) => { const p = v.prices[s.id]?.[f]; if (counts(p, s.postcode, v.middle?.[f])) got[slug][i].push(p.p); });
-  times.push(v.collected);
-  for (const a of file.areas) series[a.slug].push([mean(got[a.slug][0]), mean(got[a.slug][1])]);
+  for (const s of stations)
+    for (const slug of areasOf(s))
+      FUELS.forEach((f, i) => {
+        const p = v.prices[s.id]?.[f];
+        if (counts(p, s.postcode, v.middle?.[f])) got[slug][i].push(p.p);
+      });
+  return Object.fromEntries(file.areas.map((a) => [a.slug, [mean(got[a.slug][0]), mean(got[a.slug][1])]]));
+};
+for (const sha of git('log', '--format=%H', '--', 'data/prices.json').split('\n').filter(Boolean)) {
+  const v: Version = JSON.parse(git('show', `${sha}:data/prices.json`));
+  if (!rows.has(v.collected)) rows.set(v.collected, averages(v, JSON.parse(git('show', `${sha}:data/stations.json`)).stations));
 }
+const now: Version = read('data/prices.json');
+rows.set(now.collected, averages(now, read('data/stations.json').stations));
 
-// The latest collection's cheapest stations and ranges are made with every other area's at each build (scripts/lib/areaData.ts).
-writeFileSync(`${root}data/combined-averages.json`, JSON.stringify({ times, series }));
-console.log(times.length, times[0], times.at(-1));
+// Collections older than git can see, as they were.
+const OUT = 'data/combined-averages.json';
+const made = rows.size;
+const oldest = Math.min(...[...rows.keys()].map((t) => Date.parse(t)));
+if (existsSync(root + OUT)) {
+  const was: { times: string[]; series: Record<string, Averages[string][]> } = read(OUT);
+  was.times.forEach((t, i) => {
+    if (Date.parse(t) < oldest) rows.set(t, Object.fromEntries(file.areas.map((a) => [a.slug, was.series[a.slug]?.[i] ?? [null, null]])));
+  });
+  for (const a of file.areas) if (!was.series[a.slug] && rows.size > made) console.log(`::warning::${a.name} is new: run scripts/build-combined.ts by hand with the whole record`);
+}
+const times = [...rows.keys()].sort((a, b) => Date.parse(a) - Date.parse(b));
+const lines = file.areas.map((a) => `${JSON.stringify(a.slug)}:${JSON.stringify(times.map((t) => rows.get(t)![a.slug]))}`);
+writeFileSync(root + OUT, `{"times":${JSON.stringify(times)},\n"series":{\n${lines.join(',\n')}}}\n`);
+console.log(`combined areas: ${times.length} collections (${times.length - made} kept from before), ${times[0]} to ${times[times.length - 1]}`);

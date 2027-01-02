@@ -1,4 +1,4 @@
-// Each area's own figures at the latest collection, for "See prices across an area" (src/components/Area.tsx; mock-up, January 2nd
+// Each area's own figures at the latest collection, for "See prices across an area" (src/components/Area.tsx; January 2nd
 // 2027): how many stations, the range most prices fall in, the cheapest stations, and the smaller areas inside it. Counties, regions,
 // nations, council areas in Scotland and Wales, and combined areas, made at every build.
 import { combinedAreasAt, type CombinedAreasFile } from './combinedAreas.ts';

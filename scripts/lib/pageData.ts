@@ -190,7 +190,7 @@ export function writePageData(root: string) {
       // The lookups change only when data/council-areas.json is rebuilt, so their folder is named by the day it was made.
       const made = /Made (\d{4}-\d{2}-\d{2})/.exec(readFileSync(join(root, 'data/council-areas.json'), 'utf8'))?.[1] ?? 'unknown';
       index.averages = { file: `averages-${stamp}.json`, councils: `councils-${made}`, series: `series-${stamp}` };
-      // Combined areas (mock-up): their averages join the other areas', so "Compare areas" can offer them too.
+      // Combined areas: their averages join the other areas', so "Compare areas" can offer them too.
       const shapes: CombinedAreasFile | null = existsSync(join(root, 'data/combined-averages.json')) ? read('data/combined-areas.json') : null;
       if (shapes) {
         const co: { times: string[]; series: Record<string, [number | null, number | null][]> } = read('data/combined-averages.json');

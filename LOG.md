@@ -3,7 +3,15 @@
 Add new entries at the top. Older sessions added some at the bottom, so the order is mixed: go by the dates in the headings.
 `CLAUDE.md` has the current notes.
 
-### 2027-01-02 — "See prices across an area": a second working mock-up (branch `claude/happy-franklin-bka52o`, not merged)
+### 2027-01-02 — "See prices across an area": live (merged to `main` at John's word)
+
+The second mock-up below, finished. `scripts/build-combined.ts` now keeps the combined areas' averages in the "Price history" workflow after
+each collection, keeping the collections older than git can see there; a new check, `scripts/check-areas.ts` (real files). Not in yet: a
+paragraph for "About these figures" (drafted for John to see first), and a stricter test for doubtful prices in the cheapest lists (John to
+decide; 15p suggested). **Verified:** `npm run check`, type-check, lint, build; the script on a 33-day copy of the repo, as the workflow has
+it, gives the same file as from the whole record. **Couldn't check:** a real phone, sharing.
+
+### 2027-01-02 — "See prices across an area": a second working mock-up (now live, above)
 
 John, after the first (below): only one new thing on the main page, then a wide choice. "See prices across an area" (also under "The wider
 picture", beside "Compare areas over time") opens `#areas`, four lists: counties in England (47; the City of London has too few stations),
@@ -20,7 +28,7 @@ list. All wording is a draft.
 sideways scroll; the main page, lists, Berkshire, Compare and RG4 at 844×390 too, light and dark; reopening on the last area; the keyboard.
 **Couldn't check:** a real phone, sharing.
 
-### 2027-01-02 — Combined areas: a working mock-up (branch `claude/happy-franklin-bka52o`, not merged)
+### 2027-01-02 — Combined areas: a working mock-up (replaced by the one above)
 
 John asked what the combined areas of Riverwatcher and Hindcaster could look like here. To try on the preview, with real prices to January
 1st 4.15pm; all wording is a draft. A list on the opening screen ("Or see prices across a combined area") opens the area's own page

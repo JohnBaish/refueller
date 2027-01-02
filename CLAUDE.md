@@ -121,6 +121,10 @@ Average prices and "The wider picture": `scripts/build-history.ts` also writes `
 (`npm run council-areas <Open Names folder>`) makes `data/council-areas.json`; `src/lib/averages.ts`, `src/lib/levels.ts`,
 `src/components/Averages.tsx`, `scripts/check-averages.ts`, `scripts/check-levels.ts`.
 Compare areas over time (`#compare`): `src/lib/compare.ts`, `src/components/Compare.tsx`, `scripts/check-compare.ts`.
+See prices across an area (`#areas`, `#county/berkshire`, `#combination/…`; since 2 January 2027): `src/lib/area.ts`, `src/components/Area.tsx`,
+`scripts/lib/areaData.ts` (every area's figures, at each build), `scripts/check-areas.ts`. Combined areas: `data/combined-areas.json` and
+`scripts/lib/combinedAreas.ts` are copies from `areas/` in clockwheel (never edit them here); `scripts/build-combined.ts` keeps
+`data/combined-averages.json`, in the "Price history" workflow; run it once by hand after adding an area.
 
 ## Log
 

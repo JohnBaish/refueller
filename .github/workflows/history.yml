@@ -1,5 +1,5 @@
 # Keeps data/history.json, the last 30 days of prices for the "Price history" graph (which shows 14), and data/averages.json, the
-# "Average prices" chart's figures (scripts/build-history.ts). Runs after each
+# "Average prices" chart's figures (scripts/build-history.ts), and data/combined-averages.json, the combined areas' (scripts/build-combined.ts). Runs after each
 # collection reaches main (the collector on AWS commits data/prices.json twice a day), or by hand ("Run workflow"). It reads the
 # last 33 days of data/prices.json and data/stations.json from git and commits the result to main if it changed. No secrets; nothing from npm runs.
 # A commit made with GITHUB_TOKEN doesn't start this or any other workflow again, so there's no loop.
@@ -38,12 +38,15 @@ jobs:
       - name: Build data/history.json and data/averages.json
         run: node scripts/build-history.ts
 
+      - name: Build data/combined-averages.json
+        run: node scripts/build-combined.ts
+
       - name: Commit it if it changed
         run: |
-          if git diff --quiet -- data/history.json data/averages.json && git ls-files --error-unmatch data/averages.json >/dev/null 2>&1; then echo "No change."; exit 0; fi
+          if git diff --quiet -- data/history.json data/averages.json data/combined-averages.json && git ls-files --error-unmatch data/averages.json >/dev/null 2>&1; then echo "No change."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/history.json data/averages.json
+          git add data/history.json data/averages.json data/combined-averages.json
           git commit -m "History: $(date -u +'%Y-%m-%d %H:%M') UTC"
           for i in 1 2 3; do
             git push origin HEAD:main && exit 0
