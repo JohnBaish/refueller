@@ -38,6 +38,8 @@ export type PageIndex = {
   // lookups (data/council-areas.json, src/lib/levels.ts); null without the files.
   // And the folder of every area's whole record for "Compare areas over time" (src/lib/compare.ts), one file per area.
   averages: { file: string; councils: string; series: string } | null;
+  // Combined areas (data/combined-averages.json, src/lib/combined.ts), every one in one file; null without it.
+  combined: { file: string } | null;
   // Cities and towns for describing a journey's route (src/lib/routeWords.ts), from data/places.json; null without it.
   towns: { file: string } | null;
 };

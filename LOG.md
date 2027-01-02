@@ -3,6 +3,23 @@
 Add new entries at the top. Older sessions added some at the bottom, so the order is mixed: go by the dates in the headings.
 `CLAUDE.md` has the current notes.
 
+### 2027-01-02 — Combined areas: a working mock-up (branch `claude/happy-franklin-bka52o`, not merged)
+
+John asked what the combined areas of Riverwatcher and Hindcaster could look like here. To try on the preview, with real prices to January
+1st 4.15pm; all wording is a draft. A list on the opening screen ("Or see prices across a combined area") opens the area's own page
+(`#combination/berks-n-hants-s-oxon`, the other sites' address): each fuel's average against Great Britain's, its moves, the range eight in
+10 stations charge within, the last 30 days' chart with Share, the cheapest stations, each county's average, and "About this combined
+area". Combined areas can also be added in "Compare areas over time". No dearest stations are named (Fair Use policy).
+- **How:** `data/combined-areas.json` and `scripts/lib/combinedAreas.ts` are copies from `areas/` in clockwheel (never edit them here);
+  `scripts/build-combined.ts` makes `data/combined-averages.json`, all 127 collections since October 30th, from git.
+- **If John says go ahead:** the figures must be made after every collection (in the "Price history" workflow, keeping collections older
+  than the git it fetches, as `build-history.ts` does); at present they stand still, and fall behind when `main` is merged in. Also checks
+  for the new rules, "About these figures", and the footer's list of what the device stores.
+- **Noticed:** Sainsbury's Isle of Wight's diesel, 159.9p since December 24th (180.9p before), isn't marked unusual (less than 30p from the
+  middle), so it heads the diesel list in two areas. Newbury's fell to 143.9p the same morning and is marked.
+**Verified:** type-check, lint, `npm run check`, build; Chromium at 1200px, 390px and 844×390 with touch, light and dark: the opening screen,
+all three areas, Compare from one, an unknown area: no errors, no sideways scroll. **Couldn't check:** a real phone, sharing.
+
 ### 2026-12-26 — this log moved out of `CLAUDE.md` into its own file (notes only, straight to `main`)
 
 **John:** yes. **Why:** `CLAUDE.md` loads in full in every session and was 194 KB. No entry changed, moved or left out. In `CLAUDE.md`:

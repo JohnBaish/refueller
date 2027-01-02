@@ -391,3 +391,38 @@ tr.closed td:not(:last-child), .pcard.closed .grid > div:not(.openv) { opacity: 
   :root[data-theme="dark"] table.stations tbody tr:has(.cheap-tag) > td:first-child { box-shadow: inset 5px 0 0 var(--color-accent); }
   :root[data-theme="dark"] .pcard:has(.cheap-tag) { box-shadow: inset 5px 0 0 var(--color-accent), 0 0 0 1px color-mix(in srgb, #e8dfcf 8%, transparent), 0 4px 14px #0009; }
 }
+
+/* A combined area's page (mock-up, January 2nd 2027; src/components/Combined.tsx). */
+.ca-pick { margin-top: 18px; max-width: 440px; }
+.ca-pick label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.ca-pick select { width: 100%; min-height: 44px; font-size: 16px; }
+.ca { margin-top: -12px; }
+.ca h2 { margin: 2px 0 4px; }
+.ca .ca-pick { margin: 0 0 20px; }
+.ca .ca-pick label { font-size: 13px; font-weight: 400; color: var(--color-neutral-700); }
+.ca-sub { color: var(--color-neutral-700); margin: 0 0 12px; }
+.ca-two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; }
+.ca-two > * { min-width: 0; }
+.ca-card { background: var(--color-surface); border-radius: 20px; padding: 16px 20px; }
+.ca-card h3, .ca-sec h3 { margin: 0 0 6px; }
+.ca-big { font-size: 38px; font-weight: 700; line-height: 1.1; margin: 0; }
+.ca-avg { margin: 4px 0 10px; }
+.ca-card dl { margin: 0; }
+.ca-card dl div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--color-divider); font-size: 15px; }
+.ca-card dt { color: var(--color-neutral-700); }
+.ca-card dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.ca-sec { margin-top: var(--space-8); }
+.ca-sec .fuel-btns { margin-top: 10px; }
+.ca-sec h4 { font: 700 15px Figtree, sans-serif; margin: 4px 0; }
+.ca-list { list-style: none; margin: 0; padding: 0; }
+.ca-list li { display: grid; grid-template-columns: 76px 1fr; gap: 8px; padding: 9px 0; border-top: 1px solid var(--color-divider); font-size: 15px; }
+.ca-price { font-size: 18px; font-weight: 700; }
+.ca-addr { display: block; font-size: 13px; color: var(--color-neutral-700); }
+.ca-members { font-size: 12px; font-weight: 600; border: 1px solid var(--color-divider); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.ca-table .cmp-row { grid-template-columns: 1fr 92px 92px; }
+.ca-n small { display: block; color: var(--color-neutral-700); font-weight: 400; }
+@media (max-width: 720px) {
+  .ca-two { grid-template-columns: 1fr; }
+  .ca-table .cmp-row { grid-template-columns: 1fr 76px 76px; }
+  .ca-table .cmp-head { font-size: 11px; letter-spacing: 0; }
+}

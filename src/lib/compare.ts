@@ -18,6 +18,7 @@ export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').r
 export function groupOf(key: string, locals: Locality[]): string {
   const kind = key === 'GB' ? 'GB' : key[0];
   const name = key.slice(2);
+  if (kind === 'A') return 'combined';
   const l = kind === 'C' ? locals.find((x) => x[0] === name) : kind === 'K' ? locals.find((x) => x[1] === name) : undefined;
   return l ? slug(l[2] ?? l[3]) : 'national';
 }
@@ -46,9 +47,9 @@ export const MAX_AREAS = 4;
 /** Colour slots for the areas other than Great Britain, in the order they're added; Great Britain is always grey. */
 export type Slot = 0 | 1 | 2 | 3;
 
-export type Kind = 'C' | 'K' | 'R' | 'N' | 'GB';
+export type Kind = 'A' | 'C' | 'K' | 'R' | 'N' | 'GB';
 export const kindOf = (key: string): Kind => (key === 'GB' ? 'GB' : (key[0] as Kind));
-export const KIND_WORD: Record<Kind, string> = { C: 'council area', K: 'county', R: 'region', N: 'country', GB: 'country' };
+export const KIND_WORD: Record<Kind, string> = { A: 'combined area', C: 'council area', K: 'county', R: 'region', N: 'country', GB: 'country' };
 export const areaName = keyName;
 
 /** Where a visitor comes from: their council area, county, region and Great Britain (or, with no county or region, the country). */
@@ -161,10 +162,10 @@ export function matchAreas(keys: string[], typed: string, limit = 5): string[] {
   if (q.length < 2) return [];
   const scored = keys.flatMap((k) => {
     const n = norm(areaName(k));
-    const score = n === q ? 0 : n.startsWith(q) ? 1 : ` ${n}`.includes(` ${q}`) ? 2 : k === 'GB' && 'gb uk britain'.split(' ').some((w) => w.startsWith(q)) ? 1 : -1;
+    const score = n === q ? 0 : n.startsWith(q) ? 1 : ` ${n}`.includes(` ${q}`) ? 2 : (k === 'GB' && 'gb uk britain'.split(' ').some((w) => w.startsWith(q))) || (k[0] === 'A' && q.length > 2 && 'combined area'.startsWith(q)) ? 1 : -1;
     return score < 0 ? [] : [{ k, score }];
   });
-  const order: Kind[] = ['GB', 'N', 'R', 'K', 'C'];
+  const order: Kind[] = ['GB', 'N', 'R', 'A', 'K', 'C'];
   return scored
     .sort((a, b) => a.score - b.score || order.indexOf(kindOf(a.k)) - order.indexOf(kindOf(b.k)) || areaName(a.k).localeCompare(areaName(b.k), 'en-GB'))
     .slice(0, limit)

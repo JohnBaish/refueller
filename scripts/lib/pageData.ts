@@ -21,12 +21,13 @@ import type { DetailRow, PageIndex, PriceCell, RoadFile } from '../../src/lib/pa
 import { trim, withPrice, type Hist } from '../../src/lib/history.ts';
 import { seriesGroups } from '../../src/lib/compare.ts';
 import { AVERAGE_DAYS, keepRecent, type AveragesFile, type AveragesPage } from '../../src/lib/averages.ts';
+import type { CombinedFile } from '../../src/lib/combined.ts';
 import type { CouncilAreas } from '../../src/lib/levels.ts';
 import { toBritishGrid } from './grid.ts';
 
 export type { DetailRow, PageIndex, PriceCell };
 
-export const SOURCES = ['data/postcodes/README.md', 'data/stations.json', 'data/prices.json', 'data/outcodes.json', 'data/bank-holidays.json', 'data/road-miles.json', 'data/history.json', 'data/route-roads.json', 'data/places.json', 'data/averages.json', 'data/council-areas.json'];
+export const SOURCES = ['data/postcodes/README.md', 'data/stations.json', 'data/prices.json', 'data/outcodes.json', 'data/bank-holidays.json', 'data/road-miles.json', 'data/history.json', 'data/route-roads.json', 'data/places.json', 'data/averages.json', 'data/council-areas.json', 'data/combined-averages.json'];
 
 const round4 = (n: number) => Math.round(n * 1e4) / 1e4;
 const cell = (p: Price | undefined): PriceCell => (p ? [p.p, p.u, p.x ? 1 : 0] : 0);
@@ -94,6 +95,7 @@ export function makePageData(stations: Station[], prices: Record<string, { e10?:
     route: null,
     places: null,
     averages: null,
+    combined: null,
     towns: null,
   };
   return { index, byArea };
@@ -187,10 +189,21 @@ export function writePageData(root: string) {
       // The lookups change only when data/council-areas.json is rebuilt, so their folder is named by the day it was made.
       const made = /Made (\d{4}-\d{2}-\d{2})/.exec(readFileSync(join(root, 'data/council-areas.json'), 'utf8'))?.[1] ?? 'unknown';
       index.averages = { file: `averages-${stamp}.json`, councils: `councils-${made}`, series: `series-${stamp}` };
+      // Combined areas (mock-up): their latest averages join the other areas', so "Compare areas" can offer them.
+      if (existsSync(join(root, 'data/combined-averages.json'))) {
+        const co: CombinedFile = read('data/combined-averages.json');
+        const both = (pick: (s: [number | null, number | null][]) => [number | null, number | null]) => Object.fromEntries(co.areas.map((a) => [`A:${a.name}`, pick(co.series[a.slug])]));
+        page.first = [page.first[0], { ...page.first[1], ...both((s) => s[0]) }];
+        page.latest = [page.latest[0], { ...page.latest[1], ...both((s) => s[s.length - 1]) }];
+        index.combined = { file: `combined-${stamp}.json` };
+        writeFileSync(join(out, index.combined.file), JSON.stringify(co));
+        mkdirSync(join(out, index.averages.series), { recursive: true });
+        writeFileSync(join(out, index.averages.series, 'combined.json'), JSON.stringify({ times: co.times, areas: Object.fromEntries(co.areas.map((a) => [`A:${a.name}`, co.series[a.slug]])) }));
+      }
       writeFileSync(join(out, index.averages.file), JSON.stringify(page));
       // "Compare areas over time" (src/lib/compare.ts): every area's whole record, one file per region (England) or country, and one
       // for the regions, countries and Great Britain, loaded only when an area in it is chosen.
-      mkdirSync(join(out, index.averages.series));
+      mkdirSync(join(out, index.averages.series), { recursive: true });
       for (const [group, file] of seriesGroups(av.collections, ca.locals)) writeFileSync(join(out, index.averages.series, `${group}.json`), JSON.stringify(file));
       mkdirSync(join(out, index.averages.councils));
       for (const [area, lk] of Object.entries(ca.areas)) writeFileSync(join(out, index.averages.councils, `${area}.json`), JSON.stringify(lk));

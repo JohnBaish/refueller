@@ -1,5 +1,6 @@
 // Loading the page's data files (scripts/lib/pageData.ts). Every visitor asks for the same files whatever they type: the
 // index, then the postcode areas the eight nearest stations are in. Nothing about a search is in any request.
+import type { CombinedFile } from './combined.ts';
 import type { DetailRow, PageIndex, RoadFile } from './pageTypes.ts';
 import type { RouteFile } from './route.ts';
 import type { PlaceFile } from './places.ts';
@@ -147,6 +148,16 @@ export function loadSeriesGroup(folder: string, group: string): Promise<SeriesGr
   if (!seriesFiles.has(k)) seriesFiles.set(k, json<SeriesGroup>(`/data/${encodeURIComponent(folder)}/${encodeURIComponent(group)}.json`));
   return seriesFiles.get(k)!.catch((e) => {
     seriesFiles.delete(k);
+    throw e;
+  });
+}
+
+// Every combined area's figures, in one small file, so the website never learns which was chosen (src/lib/combined.ts).
+let combinedFile: { file: string; p: Promise<CombinedFile> } | null = null;
+export function loadCombined(file: string): Promise<CombinedFile> {
+  if (combinedFile?.file !== file) combinedFile = { file, p: json<CombinedFile>(`/data/${encodeURIComponent(file)}`) };
+  return combinedFile.p.catch((e) => {
+    combinedFile = null;
     throw e;
   });
 }

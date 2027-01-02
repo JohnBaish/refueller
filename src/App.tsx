@@ -1,4 +1,5 @@
 import { Component, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { CombinedPage, CombinedSelect } from './components/Combined.tsx';
 import { ComparePage } from './components/Compare.tsx';
 import { JourneyForm, JourneyResults } from './components/Journey.tsx';
 import { getPlaces, PlaceBox } from './components/PlaceBox.tsx';
@@ -20,10 +21,18 @@ const CHOICE = 'refueller.choice';
 // Or a journey (#route/RG1/BS1, src/lib/route.ts), which isn't remembered as the last choice.
 // Or "Compare areas over time" (#compare, src/components/Compare.tsx), not remembered as the last choice either.
 type CompareTarget = { kind: 'compare' };
-type AppTarget = Target | RouteTarget | CompareTarget;
+// Or a combined area (#combination/berks-n-hants-s-oxon, the same address as on the other sites; src/components/Combined.tsx).
+type CombinedTarget = { kind: 'combination'; slug: string };
+type AppTarget = Target | RouteTarget | CompareTarget | CombinedTarget;
+const readCombined = (h: string): CombinedTarget | null => {
+  const m = /^combination\/([a-z0-9-]+)$/.exec(h);
+  return m ? { kind: 'combination', slug: m[1] } : null;
+};
 function fromHash(): AppTarget | null {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h === 'compare') return { kind: 'compare' };
+  const combined = readCombined(h);
+  if (combined) return combined;
   const route = readRouteHash(h);
   if (route) return route;
   const st = /^station\/([A-Za-z]{1,2})\/([0-9a-f]{12})$/.exec(h);
@@ -58,11 +67,13 @@ function remember(choice: string) {
 
 // The journey page's way back (John, November 4th 2026): to the last postcode or place chosen on this device, or to the
 // postcode screen when there isn't one. The compare page passes the page it was opened from (`to`), as that may not have been typed.
-function BackLink({ big, to }: { big?: boolean; to?: Target | null }) {
+function BackLink({ big, to }: { big?: boolean; to?: Target | CombinedTarget | null }) {
   const back = remembered();
   const target = to !== undefined ? to : back ? choiceTarget(back) : null;
   const label = !target
     ? 'Back to fuel prices near you'
+    : target.kind === 'combination'
+      ? 'Back to the combined area'
     : target.kind === 'postcode'
       ? `Back to ${target.outcode}${target.inward ? ` ${target.inward}` : ''}`
       : target.kind === 'place'
@@ -269,19 +280,19 @@ class SafetyNet extends Component<{ children: ReactNode }, { failed: boolean }> 
 }
 
 const FROM = 'refueller.from';
-const sessionFrom = (): Target | null => {
+const sessionFrom = (): Target | CombinedTarget | null => {
   try {
     const h = sessionStorage.getItem(FROM);
-    return h ? choiceTarget(h) : null;
+    return h ? (readCombined(h) ?? choiceTarget(h)) : null;
   } catch {
     return null;
   }
 };
-const fromRemembered = (): Target | null => {
+const fromRemembered = (): Target | CombinedTarget | null => {
   const o = remembered();
-  return o ? choiceTarget(o) : null;
+  return o ? (readCombined(o) ?? choiceTarget(o)) : null;
 };
-const hashOf = (t: AppTarget) => (t.kind === 'compare' ? 'compare' : t.kind === 'route' ? routeHash(t) : t.kind === 'postcode' ? (t.inward ? fullHash(t.outcode, t.inward) : t.outcode) : t.kind === 'place' ? `@${t.place}${t.at ? `~${t.at}` : ''}` : `station/${t.area}/${t.id}`);
+const hashOf = (t: AppTarget) => (t.kind === 'compare' ? 'compare' : t.kind === 'combination' ? `combination/${t.slug}` : t.kind === 'route' ? routeHash(t) : t.kind === 'postcode' ? (t.inward ? fullHash(t.outcode, t.inward) : t.outcode) : t.kind === 'place' ? `@${t.place}${t.at ? `~${t.at}` : ''}` : `station/${t.area}/${t.id}`);
 
 // The journey planner as an open section at the bottom of the main page, just above About (John, 1 November: to try).
 const JourneySection = () => (
@@ -313,9 +324,13 @@ export default function App() {
   const start = target === null;
   const route = target?.kind === 'route' ? target : null;
   const compare = target?.kind === 'compare';
+  const combined = target?.kind === 'combination' ? target : null;
+  useEffect(() => {
+    if (combined) remember(hashOf(combined));
+  }, [combined]);
   // The postcode, place or station the compare page was opened from (or, opened directly, the last one chosen on this device).
   // Kept for the tab too (sessionStorage), so a reload of the compare page still knows it; on this device only.
-  const cameFrom = useRef<Target | null>(null);
+  const cameFrom = useRef<Target | CombinedTarget | null>(null);
   if (target && target.kind !== 'compare' && target.kind !== 'route') cameFrom.current = target;
   useEffect(() => {
     if (target && target.kind !== 'compare' && target.kind !== 'route') {
@@ -359,6 +374,12 @@ export default function App() {
             </p>
             <JourneyForm target={route} />
           </div>
+        ) : combined ? (
+          <div className="page-head">
+            <a className="back-link" href="#" onClick={() => remember('')} data-noprint>
+              ← Fuel prices near you
+            </a>
+          </div>
         ) : (
           <div className="page-head">
             <div className="card-kicker">Fuel prices</div>
@@ -369,22 +390,25 @@ export default function App() {
               initial={target?.kind === 'postcode' ? `${target.outcode}${target.inward ? ` ${target.inward}` : ''}` : target?.kind === 'place' ? target.place : ''}
               initialAt={target?.kind === 'place' ? target.at : undefined}
             />
+            {start && <CombinedSelect label="Or see prices across a combined area" />}
           </div>
         )}
         <SafetyNet key={target ? hashOf(target) : ''}>
           {compare ? (
             <>
-              <ComparePage back={compareFrom} fromKey={compareFrom ? hashOf(compareFrom) : null} />
+              <ComparePage back={compareFrom?.kind === 'combination' ? null : compareFrom} combined={compareFrom?.kind === 'combination' ? compareFrom.slug : null} fromKey={compareFrom ? hashOf(compareFrom) : null} />
               <BackLink big to={compareFrom} />
             </>
+          ) : combined ? (
+            <CombinedPage slug={combined.slug} />
           ) : route ? (
             <JourneyResults target={route} />
           ) : (
-            target && target.kind !== 'route' && <Results target={target} />
+            target && target.kind !== 'route' && target.kind !== 'combination' && <Results target={target} />
           )}
         </SafetyNet>
-        {!route && !compare && <JourneySection />}
-        {!start && !compare && <About />}
+        {!route && !compare && !combined && <JourneySection />}
+        {!start && !compare && !combined && <About />}
         <footer className="footer-notice">
           {/* The source lines only where prices are shown; the postcode screen keeps just the project and privacy lines
               (John, 30 October). */}

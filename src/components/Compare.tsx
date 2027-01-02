@@ -10,7 +10,7 @@ import {
 } from '../lib/compare.ts';
 import { axisDate, dateWords } from '../lib/history.ts';
 import { localIndex, type Locality } from '../lib/levels.ts';
-import { loadAverages, loadCouncils, loadIndex, loadSeriesGroup } from '../lib/load.ts';
+import { loadAverages, loadCombined, loadCouncils, loadIndex, loadSeriesGroup } from '../lib/load.ts';
 import type { PageIndex } from '../lib/pageTypes.ts';
 import { findPlace, placeLabel, suggest, type NamedPlace } from '../lib/places.ts';
 import { useIsNarrow } from '../lib/responsive.ts';
@@ -34,13 +34,13 @@ const colourLight = (key: string, slots: Record<string, Slot>) => (key === 'GB' 
 const owner = (name: string) => `${name}${/s$/.test(name) ? '’' : '’s'}`;
 const listWords = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 
-type ChartLine = { id: string; label: string; colour: string; dotted: boolean; pts: Point[] };
+export type ChartLine = { id: string; label: string; colour: string; dotted: boolean; pts: Point[] };
 
-function Swatch({ colour, dotted }: { colour: string; dotted?: boolean }) {
+export function Swatch({ colour, dotted }: { colour: string; dotted?: boolean }) {
   return <i className={`cmp-sw${dotted ? ' dot' : ''}`} style={{ borderColor: colour }} aria-hidden="true" />;
 }
 
-function Chart({ lines, change, narrow }: { lines: ChartLine[]; change: boolean; narrow: boolean }) {
+export function Chart({ lines, change, narrow }: { lines: ChartLine[]; change: boolean; narrow: boolean }) {
   const [tip, setTip] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   useTapAway(tip !== null, svgRef, setTip);
@@ -173,7 +173,7 @@ function keptCheapest(fromKey: string | null): CheapestKept | null {
   }
 }
 
-export function ComparePage({ back, fromKey }: { back: Target | null; fromKey: string | null }) {
+export function ComparePage({ back, fromKey, combined }: { back: Target | null; fromKey: string | null; combined?: string | null }) {
   const narrow = useIsNarrow(720);
   const [base, setBase] = useState<{ index: PageIndex; page: AveragesPage } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -204,7 +204,9 @@ export function ComparePage({ back, fromKey }: { back: Target | null; fromKey: s
       else {
         // Opened from another place (or for the first time): its own areas, keeping how the chart was shown (John, November 9th).
         const local = await localityFrom(index, page, back).catch(() => null);
-        const keys = defaultKeys(local, has);
+        // Opened from a combined area's page: that area and Great Britain.
+        const own = combined && index.combined ? (await loadCombined(index.combined.file)).areas.find((a) => a.slug === combined) : undefined;
+        const keys = own ? [`A:${own.name}`, 'GB'] : defaultKeys(local, has);
         s = { keys, slots: withSlots(keys, {}), fuel: saved?.fuel ?? 'e10', view: saved?.view ?? 'change', period: saved?.period ?? '1m', pair: null };
       }
       s = { ...s, from: fromKey ?? s.from ?? null };
@@ -416,7 +418,7 @@ export function ComparePage({ back, fromKey }: { back: Target | null; fromKey: s
               id="cmp-add"
               className="input"
               value={typed}
-              placeholder="A town, county, region or country"
+              placeholder="A town, county, region or combined area"
               aria-label="Add an area"
               role="combobox"
               aria-autocomplete="list"
