@@ -3,6 +3,21 @@
 Add new entries at the top. Older sessions added some at the bottom, so the order is mixed: go by the dates in the headings.
 `CLAUDE.md` has the current notes.
 
+### 2027-01-02 — "See prices across an area": a second working mock-up (branch `claude/happy-franklin-bka52o`, not merged)
+
+John, after the first (below): only one new thing on the main page, then a wide choice. "See prices across an area" (also under "The wider
+picture", beside "Compare areas over time") opens `#areas`, four lists: counties in England (47; the City of London has too few stations),
+council areas in Scotland and Wales (54), regions and nations (12) and combined areas (3). All open the same page (`#county/berkshire`,
+`#region/…`, `#nation/…`, `#council/…`, `#combination/…`), with the smaller areas inside each. Replaces the first mock-up's combined-only
+list. All wording is a draft.
+- **How:** `src/components/Area.tsx`, `src/lib/area.ts`; `scripts/lib/areaData.ts` makes every area's figures at each build, in the same
+  groups as the averages' record (so choosing one tells the website no more than its region or country). `scripts/build-combined.ts` now
+  makes only the combined areas' record of averages, which still needs adding to the "Price history" workflow before going live; other areas
+  are already kept up to date.
+**Verified:** type-check, lint, `npm run check`, build; Chromium, all 116 areas at 390 and 1200px: right name, no errors, no bad text, no
+sideways scroll; the main page, lists, Berkshire, Compare and RG4 at 844×390 too, light and dark; reopening on the last area; the keyboard.
+**Couldn't check:** a real phone, sharing.
+
 ### 2027-01-02 — Combined areas: a working mock-up (branch `claude/happy-franklin-bka52o`, not merged)
 
 John asked what the combined areas of Riverwatcher and Hindcaster could look like here. To try on the preview, with real prices to January

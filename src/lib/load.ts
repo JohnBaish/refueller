@@ -1,6 +1,6 @@
 // Loading the page's data files (scripts/lib/pageData.ts). Every visitor asks for the same files whatever they type: the
 // index, then the postcode areas the eight nearest stations are in. Nothing about a search is in any request.
-import type { CombinedFile } from './combined.ts';
+import type { Area } from './area.ts';
 import type { DetailRow, PageIndex, RoadFile } from './pageTypes.ts';
 import type { RouteFile } from './route.ts';
 import type { PlaceFile } from './places.ts';
@@ -152,12 +152,13 @@ export function loadSeriesGroup(folder: string, group: string): Promise<SeriesGr
   });
 }
 
-// Every combined area's figures, in one small file, so the website never learns which was chosen (src/lib/combined.ts).
-let combinedFile: { file: string; p: Promise<CombinedFile> } | null = null;
-export function loadCombined(file: string): Promise<CombinedFile> {
-  if (combinedFile?.file !== file) combinedFile = { file, p: json<CombinedFile>(`/data/${encodeURIComponent(file)}`) };
-  return combinedFile.p.catch((e) => {
-    combinedFile = null;
+// One group's areas (a region's or country's, "national" or "combined"), for an area's own page (src/lib/area.ts).
+const areaFiles = new Map<string, Promise<Record<string, Area>>>();
+export function loadAreaGroup(folder: string, group: string): Promise<Record<string, Area>> {
+  const k = `${folder}/${group}`;
+  if (!areaFiles.has(k)) areaFiles.set(k, json<Record<string, Area>>(`/data/${encodeURIComponent(folder)}/${encodeURIComponent(group)}.json`));
+  return areaFiles.get(k)!.catch((e) => {
+    areaFiles.delete(k);
     throw e;
   });
 }

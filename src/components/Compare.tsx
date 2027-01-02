@@ -8,9 +8,10 @@ import {
   type CheapestKept,
   type FuelChoice, type PeriodId, type Point, type Saved, type SeriesGroup, type Slot, type View,
 } from '../lib/compare.ts';
+import { keyFor, type AreaTarget } from '../lib/area.ts';
 import { axisDate, dateWords } from '../lib/history.ts';
 import { localIndex, type Locality } from '../lib/levels.ts';
-import { loadAverages, loadCombined, loadCouncils, loadIndex, loadSeriesGroup } from '../lib/load.ts';
+import { loadAverages, loadCouncils, loadIndex, loadSeriesGroup } from '../lib/load.ts';
 import type { PageIndex } from '../lib/pageTypes.ts';
 import { findPlace, placeLabel, suggest, type NamedPlace } from '../lib/places.ts';
 import { useIsNarrow } from '../lib/responsive.ts';
@@ -173,7 +174,7 @@ function keptCheapest(fromKey: string | null): CheapestKept | null {
   }
 }
 
-export function ComparePage({ back, fromKey, combined }: { back: Target | null; fromKey: string | null; combined?: string | null }) {
+export function ComparePage({ back, fromKey, area }: { back: Target | null; fromKey: string | null; area?: AreaTarget | null }) {
   const narrow = useIsNarrow(720);
   const [base, setBase] = useState<{ index: PageIndex; page: AveragesPage } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -204,9 +205,9 @@ export function ComparePage({ back, fromKey, combined }: { back: Target | null; 
       else {
         // Opened from another place (or for the first time): its own areas, keeping how the chart was shown (John, November 9th).
         const local = await localityFrom(index, page, back).catch(() => null);
-        // Opened from a combined area's page: that area and Great Britain.
-        const own = combined && index.combined ? (await loadCombined(index.combined.file)).areas.find((a) => a.slug === combined) : undefined;
-        const keys = own ? [`A:${own.name}`, 'GB'] : defaultKeys(local, has);
+        // Opened from an area's page: that area and Great Britain.
+        const own = area ? keyFor(area, page.latest[1], page.locals) : null;
+        const keys = own ? [own, 'GB'] : defaultKeys(local, has);
         s = { keys, slots: withSlots(keys, {}), fuel: saved?.fuel ?? 'e10', view: saved?.view ?? 'change', period: saved?.period ?? '1m', pair: null };
       }
       s = { ...s, from: fromKey ?? s.from ?? null };
@@ -418,7 +419,7 @@ export function ComparePage({ back, fromKey, combined }: { back: Target | null; 
               id="cmp-add"
               className="input"
               value={typed}
-              placeholder="A town, county, region or combined area"
+              placeholder="A town, county, region or country"
               aria-label="Add an area"
               role="combobox"
               aria-autocomplete="list"

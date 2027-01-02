@@ -392,15 +392,15 @@ tr.closed td:not(:last-child), .pcard.closed .grid > div:not(.openv) { opacity: 
   :root[data-theme="dark"] .pcard:has(.cheap-tag) { box-shadow: inset 5px 0 0 var(--color-accent), 0 0 0 1px color-mix(in srgb, #e8dfcf 8%, transparent), 0 4px 14px #0009; }
 }
 
-/* A combined area's page (mock-up, January 2nd 2027; src/components/Combined.tsx). */
-.ca-pick { margin-top: 18px; max-width: 440px; }
-.ca-pick label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
-.ca-pick select { width: 100%; min-height: 44px; font-size: 16px; }
+/* Prices across an area (mock-up, January 2nd 2027; src/components/Area.tsx). */
+.ca-ways { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; margin: 0; }
 .ca { margin-top: -12px; }
 .ca h2 { margin: 2px 0 4px; }
-.ca .ca-pick { margin: 0 0 20px; }
-.ca .ca-pick label { font-size: 13px; font-weight: 400; color: var(--color-neutral-700); }
-.ca-sub { color: var(--color-neutral-700); margin: 0 0 12px; }
+.ca-sub { color: var(--color-neutral-700); margin: 0 0 18px; }
+.ca-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; background: var(--color-surface); border-radius: 20px; padding: 20px 22px 24px; }
+.ca-lists > * { min-width: 0; }
+.ca-lists label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.ca-lists select { width: 100%; min-height: 44px; font-size: 16px; background-color: var(--color-bg); }
 .ca-two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 24px; }
 .ca-two > * { min-width: 0; }
 .ca-card { background: var(--color-surface); border-radius: 20px; padding: 16px 20px; }
@@ -422,7 +422,7 @@ tr.closed td:not(:last-child), .pcard.closed .grid > div:not(.openv) { opacity: 
 .ca-table .cmp-row { grid-template-columns: 1fr 92px 92px; }
 .ca-n small { display: block; color: var(--color-neutral-700); font-weight: 400; }
 @media (max-width: 720px) {
-  .ca-two { grid-template-columns: 1fr; }
+  .ca-two, .ca-lists { grid-template-columns: 1fr; }
   .ca-table .cmp-row { grid-template-columns: 1fr 76px 76px; }
   .ca-table .cmp-head { font-size: 11px; letter-spacing: 0; }
 }

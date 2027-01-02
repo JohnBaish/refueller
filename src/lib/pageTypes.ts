@@ -1,4 +1,5 @@
 // The page's data files, as made by scripts/lib/pageData.ts at build time and read by the page (src/lib/load.ts).
+import type { Combined } from './area.ts';
 import type { Hist } from './history.ts';
 import type { BankHolidays, Outcodes, Price, Station } from './search.ts';
 
@@ -38,8 +39,8 @@ export type PageIndex = {
   // lookups (data/council-areas.json, src/lib/levels.ts); null without the files.
   // And the folder of every area's whole record for "Compare areas over time" (src/lib/compare.ts), one file per area.
   averages: { file: string; councils: string; series: string } | null;
-  // Combined areas (data/combined-averages.json, src/lib/combined.ts), every one in one file; null without it.
-  combined: { file: string } | null;
+  // Every area's own page (scripts/lib/areaData.ts): the folder of files, grouped as the averages' record is, and the combined areas.
+  areaPages: { folder: string; combined: Combined[] } | null;
   // Cities and towns for describing a journey's route (src/lib/routeWords.ts), from data/places.json; null without it.
   towns: { file: string } | null;
 };

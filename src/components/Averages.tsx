@@ -8,6 +8,7 @@ import { axisDate, dateWords } from '../lib/history.ts';
 import { loadAverages, loadCouncils } from '../lib/load.ts';
 import type { PageIndex } from '../lib/pageTypes.ts';
 import { useIsNarrow } from '../lib/responsive.ts';
+import { AreasLink } from './Area.tsx';
 import { ShareButton } from './ShareButton.tsx';
 import { deliver, shareWords, imageName, LIGHT, makeImage } from '../lib/shareImage.ts';
 import { membersOnly, postcodeArea, tidyName, type Row } from '../lib/search.ts';
@@ -283,6 +284,7 @@ export function AveragesSection({ index, rows, histories, where, near, shareNear
         </svg>
         Compare areas over time
       </a>
+      <AreasLink />
     </section>
   );
 }
