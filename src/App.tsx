@@ -1,5 +1,5 @@
 import { Component, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { AreaChooser, AreaPage, AreasLink } from './components/Area.tsx';
+import { AreaChooser, AreaPage } from './components/Area.tsx';
 import { ComparePage } from './components/Compare.tsx';
 import { JourneyForm, JourneyResults } from './components/Journey.tsx';
 import { getPlaces, PlaceBox } from './components/PlaceBox.tsx';
@@ -398,7 +398,11 @@ export default function App() {
               initial={target?.kind === 'postcode' ? `${target.outcode}${target.inward ? ` ${target.inward}` : ''}` : target?.kind === 'place' ? target.place : ''}
               initialAt={target?.kind === 'place' ? target.at : undefined}
             />
-            {start && <AreasLink />}
+            {start && (
+              <p className="lead areas-line">
+                Or <a href="#areas">see prices across an area</a>
+              </p>
+            )}
           </div>
         )}
         <SafetyNet key={target ? hashOf(target) : ''}>

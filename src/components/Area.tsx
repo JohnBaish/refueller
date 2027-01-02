@@ -20,10 +20,10 @@ const FUEL = ['Unleaded', 'Diesel'] as const;
 const DAYS = 30;
 const NUM = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 
-/** The way in, on the opening screen and under "The wider picture". */
+/** The way in under "The wider picture"; the opening screen has a line of text instead (John, January 2nd 2027). */
 export const AreasLink = () => (
   <a className="btn btn-secondary cmp-way" href="#areas" data-noprint>
-    See prices across an area
+    Focus on prices across a wide area
   </a>
 );
 

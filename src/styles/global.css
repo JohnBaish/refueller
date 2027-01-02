@@ -392,6 +392,8 @@ tr.closed td:not(:last-child), .pcard.closed .grid > div:not(.openv) { opacity: 
   :root[data-theme="dark"] .pcard:has(.cheap-tag) { box-shadow: inset 5px 0 0 var(--color-accent), 0 0 0 1px color-mix(in srgb, #e8dfcf 8%, transparent), 0 4px 14px #0009; }
 }
 
+.areas-line { margin-top: 14px; }
+.areas-line a { display: inline-block; padding: 10px 0; }
 /* Prices across an area (mock-up, January 2nd 2027; src/components/Area.tsx). */
 .ca-ways { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; margin: 0; }
 .ca { margin-top: -12px; }
