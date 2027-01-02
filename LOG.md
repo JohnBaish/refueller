@@ -17,6 +17,8 @@ area". Combined areas can also be added in "Compare areas over time". No dearest
   for the new rules, "About these figures", and the footer's list of what the device stores.
 - **Noticed:** Sainsbury's Isle of Wight's diesel, 159.9p since December 24th (180.9p before), isn't marked unusual (less than 30p from the
   middle), so it heads the diesel list in two areas. Newbury's fell to 143.9p the same morning and is marked.
+  In all 23 of 308 Sainsbury's stations cut diesel by more than 6p that day, 13 by more than 30p; nine were still at that price on
+  January 1st. Perhaps mistakes in what was reported; not known.
 **Verified:** type-check, lint, `npm run check`, build; Chromium at 1200px, 390px and 844×390 with touch, light and dark: the opening screen,
 all three areas, Compare from one, an unknown area: no errors, no sideways scroll. **Couldn't check:** a real phone, sharing.
 
